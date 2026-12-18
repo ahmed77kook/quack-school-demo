@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quack School · ديمو نظام المدرسة</title>
-<meta name="claude:search" content="Interactive Arabic demo of a private school system: a parent mobile app and a school admin dashboard. Visitors switch roles and tap through homework, grades, attendance, online fee payment, canteen wallet, live bus tracking, messaging and announcements. Clean cobalt and coral product UI, right-to-left, works on phone and desktop.">
+<meta name="claude:search" content="Interactive Arabic demo of a private school system: a parent mobile app, a teacher and bus supervisor app, and a school admin dashboard. Visitors switch roles and tap through homework, grades, attendance, online fee payment, canteen wallet, live bus tracking, messaging and announcements. Clean cobalt and coral product UI, right-to-left, works on phone and desktop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap">
 <style>
@@ -31,7 +31,7 @@ a{color:var(--pri)}
 .brand b{width:34px;height:34px;border-radius:11px;background:#FF6B4A;color:#fff;display:grid;place-items:center;font-size:18px}
 .top h1{font-size:clamp(30px,5vw,48px);color:#fff}
 .top p{margin:10px 0 0;color:#DCE4FF;max-width:560px;font-size:17px}
-.roles{display:flex;background:rgba(255,255,255,.14);border-radius:16px;padding:5px;gap:4px}
+.roles{display:flex;flex-wrap:wrap;background:rgba(255,255,255,.14);border-radius:16px;padding:5px;gap:4px}
 .roles button{border:0;background:transparent;color:#fff;border-radius:12px;padding:10px 18px;font-weight:600;min-height:44px}
 .roles button[aria-pressed=true]{background:#fff;color:#2346D8}
 .stage{max-width:1240px;margin:-60px auto 0;padding:0 16px 40px}
@@ -42,10 +42,11 @@ a{color:var(--pri)}
     <div>
       <div class="brand"><b>Q</b>Quack · ديمو تفاعلي</div>
       <h1>نظام مدرستك، في إيدك</h1>
-      <p>جرّب بنفسك تطبيق ولي الأمر ولوحة إدارة المدرسة. دوس على أي حاجة، كل زرار شغال.</p>
+      <p>جرّب بنفسك تطبيق ولي الأمر، وتطبيق المدرسين ومشرفات الباص، ولوحة إدارة المدرسة. دوس على أي حاجة، كل زرار شغال.</p>
     </div>
     <div class="roles" role="group" aria-label="اختار طريقة التجربة">
       <button id="r-parent" data-a="role" data-v="parent" aria-pressed="true">ولي الأمر</button>
+      <button id="r-staff" data-a="role" data-v="staff" aria-pressed="false">المدرس والمشرفة</button>
       <button id="r-admin" data-a="role" data-v="admin" aria-pressed="false">إدارة المدرسة</button>
     </div>
   </div>
@@ -76,6 +77,18 @@ a{color:var(--pri)}
       <button class="tryb" data-go="msgs"><i data-ic="chat"></i>ابعت رسالة للمدرسة</button>
       <button class="tryb" data-go="att"><i data-ic="cal"></i>سجل الحضور والغياب</button>
       <p style="margin-top:6px">وبعدها بدّل لـ «إدارة المدرسة» فوق، هتلاقي كل اللي عملته ظاهر عندهم.</p>
+    </aside>
+  </section>
+  <section id="staff" class="pwrap" hidden>
+    <div class="phone"><div class="scr" id="sscr"></div><nav id="snav"></nav></div>
+    <aside class="guide">
+      <h2>تطبيق المدرسين والمشرفين</h2>
+      <p>تطبيق واحد للمدرسين ومشرفات الباص، كل واحد بيشوف اللي يخصه بس.</p>
+      <button class="tryb" data-a="scls" data-v="shw:KG2"><i data-ic="book"></i>نزّل واجب لفصل KG2</button>
+      <button class="tryb" data-a="scls" data-v="satt:KG2"><i data-ic="cal"></i>سجّل حضور KG2</button>
+      <button class="tryb" data-a="scls" data-v="smsg:KG2"><i data-ic="chat"></i>ابعت رسالة لأهالي الفصل</button>
+      <button class="tryb" data-a="smode" data-v="sup"><i data-ic="bus"></i>ابدأ رحلة الباص كمشرفة</button>
+      <p style="margin-top:6px">وبعدها بدّل لـ «ولي الأمر» فوق، هتلاقي الواجب والإشعارات وصلت ليوسف.</p>
     </aside>
   </section>
   <section id="admin" hidden></section>
@@ -253,6 +266,7 @@ function fresh(){return{
   {id:'a2',t:'اجتماع أولياء الأمور',b:'اجتماع الترم الأول يوم الخميس 24 ديسمبر الساعة 5 م في مسرح المدرسة.',d:'أمس',need:false,mine:false},
   {id:'a3',t:'إجازة نص السنة',b:'تبدأ إجازة نص السنة من 22 يناير وترجع الدراسة 7 فبراير.',d:'من 3 أيام',need:false,mine:false}],
  feed:[],
+ smode:'teacher',sp:'shome',scls:'KG2',satt:{},trip:false,board:{},extraHw:[],pn:[],
  a:'overview',q:'',cls:'all',open:null,attCls:'KG2',att:{},remind:{},apps:{},sent:0
 };}
 let S=fresh();
@@ -261,8 +275,8 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.setA
 const nowT=()=>{const d=new Date(),h=d.getHours();return `${h%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${h<12?'ص':'م'}`};
 const log=(t,c='var(--pri)')=>{S.feed.unshift({t,c,at:nowT()});};
 const kid=()=>C[S.child];
-const hwList=()=>HW0[S.child];
-const unread=()=>S.anns.filter(a=>!a.seen).length;
+const hwList=()=>[...HW0[S.child],...(S.extraHw||[]).filter(h=>h.cls===C[S.child].cls)];
+const unread=()=>S.anns.filter(a=>!a.seen).length+(S.pn||[]).filter(n=>!n.seen).length;
 
 /* ---------- parent screens ---------- */
 function bar(t,extra=''){return `<div class="bar"><button class="ib" data-a="back" aria-label="رجوع">${ic('back',20)}</button><h2>${t}</h2>${extra}</div>`}
@@ -344,7 +358,7 @@ msgs(){return bar('الرسائل')+`<div style="padding:0 14px">${S.threads.map
 chat(){const t=S.threads.find(x=>x.id===S.thread);if(!t)return P.msgs();
  return `<div style="display:flex;flex-direction:column;height:100%">`+bar(`${t.who}`,`<span class="pill p-n">${t.role}</span>`)+`<div id="msgs" style="flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column">${t.m.map(([me,x,at])=>`<div class="bub ${me?'me':'them'}">${esc(x)}<div style="font-size:10px;opacity:.7;margin-top:2px">${at}</div></div>`).join('')}<div id="typing"></div></div>
  <form id="cf" class="row" style="padding:10px 12px;background:var(--card);border-top:1px solid var(--line)"><label for="cin" style="position:absolute;width:1px;height:1px;overflow:hidden">رسالتك</label><input id="cin" class="inp" placeholder="اكتب رسالتك..." autocomplete="off"><button class="ib" style="background:#2346D8;color:#fff" aria-label="إرسال">${ic('send',20)}</button></form></div>`},
-notifs(){S.anns.forEach(a=>a.seen=true);return bar('الإشعارات')+`<div style="padding:0 14px">${S.anns.map(annRow).join('')}
+notifs(){S.anns.forEach(a=>a.seen=true);(S.pn||[]).forEach(n=>n.seen=true);return bar('الإشعارات')+`<div style="padding:0 14px">${(S.pn||[]).map(n=>`<div class="li" style="background:var(--accbg)"><span style="color:var(--acc)">${ic('bell',20)}</span><span class="tx"><b>${esc(n.t)}</b><small>${n.d}</small></span></div>`).join('')}${S.anns.map(annRow).join('')}
  <div class="li"><span style="color:var(--ok)">${ic('check')}</span><span class="tx"><b>${kid().name} وصل المدرسة</b><small>النهارده ${kid().arr}</small></span></div>
  <div class="li"><span style="color:var(--pri)">${ic('chart')}</span><span class="tx"><b>درجات أكتوبر نزلت</b><small>من أسبوع</small></span></div></div>`},
 annd(){const a=S.anns.find(x=>x.id===S.ann);if(!a)return P.home();
@@ -430,8 +444,44 @@ function drawerS(id){const s=ST.find(x=>x.id===id);if(!s)return;const f=FP[feeOf
  ${[['ولي الأمر',s.p],['نسبة الحضور',s.att+'%'],['الباص',s.c.startsWith('KG')?'باص 4 · خط سموحة':'باص 1 · خط ستانلي'],['رصيد الكانتين',s.id==='s0'?fmt(S.wallet.y)+' ج.م':s.id==='s1'?fmt(S.wallet.l)+' ج.م':'180 ج.م'],['آخر درجات','91% متوسط أكتوبر']].map(([a,b])=>`<div class="row sb" style="border-bottom:1px solid var(--line);padding-bottom:10px"><span style="color:var(--mut)">${a}</span><b style="font-weight:600">${b}</b></div>`).join('')}
  <button class="prim" data-a="msgParent" data-v="${s.p}" style="min-height:48px">ابعت رسالة لولي الأمر</button><button class="ghost" data-a="closeD">قفل</button></div>`;document.body.appendChild(d);d.querySelector('[data-a=closeD].ib').focus()}
 
+
+/* ---------- staff app ---------- */
+const CLS={'KG2':['يوسف محمد سامي','آدم طارق','فريدة شريف','تيا كريم','سليم هاني','نور أيمن'],'الصف الثالث':['ليلى محمد سامي','حمزة إيهاب','ملك وائل','عمر شادي','جودي ماهر']};
+const BUSK=['يوسف محمد سامي','آدم طارق','تيا كريم','ليلى محمد سامي','حمزة إيهاب'];
+const kidName=n=>n==='يوسف محمد سامي'?'يوسف':n==='ليلى محمد سامي'?'ليلى':null;
+const pnote=t=>{S.pn.unshift({t,d:'دلوقتي · '+nowT(),seen:false})};
+const sbar=t=>`<div class="bar"><button class="ib" data-a="sgo" data-v="shome" aria-label="رجوع">${ic('back',20)}</button><h2>${t}</h2></div>`;
+const clsPick=pg=>`<div class="seg">${Object.keys(CLS).map(c=>`<button data-a="scls" data-v="${pg}:${c}" aria-pressed="${S.scls===c}">${c}</button>`).join('')}</div>`;
+const SS={
+shome(){const t=S.smode==='teacher';
+ return `<div class="hd" style="background:#0F1A47;padding-bottom:22px"><div style="font-size:13px;color:#C9D3FF">${t?'صباح الخير':'أهلاً'}</div><h2 style="font-size:22px">${t?'Ms. Nour':'مس هبة'}</h2><div style="font-size:13px;color:#C9D3FF">${t?'مدرسة الإنجليزي':'مشرفة باص 4 · خط سموحة'}</div>
+ <div class="chips">${[['teacher','مدرس'],['sup','مشرفة باص']].map(([m,l])=>`<button class="chip" data-a="smode" data-v="${m}" aria-pressed="${S.smode===m}">${l}</button>`).join('')}</div></div>`+(t?tHome():supHome())},
+satt(){const L=CLS[S.scls];return sbar('تسجيل الحضور')+clsPick('satt')+`<div style="padding:0 14px">${L.map((n,i)=>{const v=S.satt[S.scls+'|'+i]||'p';return `<div class="li" style="flex-wrap:wrap"><span class="tx"><b>${n}</b></span><div class="mark">${[['p','حاضر'],['l','متأخر'],['a','غايب']].map(([k,l])=>`<button class="m-${k}" data-a="satt" data-v="${i}:${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div></div>`}).join('')}
+ <button class="big" data-a="ssaveAtt" style="margin:8px 0 18px">حفظ وبلّغ الأهالي</button></div>`},
+shw(){return sbar('واجب جديد')+`<form id="shf" class="cardx" style="display:flex;flex-direction:column;gap:12px">
+ <label class="fld" for="hc">الفصل<select id="hc">${Object.keys(CLS).map(c=>`<option ${S.scls===c?'selected':''}>${c}</option>`).join('')}</select></label>
+ <label class="fld" for="ht">عنوان الواجب<input id="ht" required placeholder="مثلاً: Letters G to L"></label>
+ <label class="fld" for="hd2">التفاصيل<textarea id="hd2" rows="3" required placeholder="المطلوب من الطالب بالظبط"></textarea></label>
+ <label class="fld" for="hdue">التسليم يوم<select id="hdue"><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option></select></label>
+ <button class="big">انشر الواجب للأهالي</button></form>`},
+sgr(){const L=CLS[S.scls];return sbar('رصد الدرجات')+clsPick('sgr')+`<form id="sgf" style="padding:0 14px"><label class="fld" for="gx" style="margin-bottom:10px">الامتحان<select id="gx"><option>Quiz 3 · من 20</option><option>امتحان ديسمبر · من 50</option></select></label>
+ ${L.map((n,i)=>`<label class="li" for="g${i}"><span class="tx"><b>${n}</b></span><input id="g${i}" type="number" min="0" max="50" inputmode="numeric" class="inp" style="width:84px;text-align:center" value="${[18,17,19,15,20,16][i]}"></label>`).join('')}
+ <button class="big" style="margin:8px 0 18px">حفظ وابعت للأهالي</button></form>`},
+smsg(){return sbar('رسالة لأهالي الفصل')+clsPick('smsg')+`<form id="smf" class="cardx" style="display:flex;flex-direction:column;gap:12px"><label class="fld" for="mt">الرسالة<textarea id="mt" rows="5" required>الأسبوع ده هنبدأ حروف G لـ L، ياريت تراجعوا مع الأولاد الحروف اللي فاتت.</textarea></label><small style="color:var(--mut)">هتوصل لأولياء أمور ${CLS[S.scls].length} طالب في ${S.scls}.</small><button class="big">ابعت الرسالة</button></form>`}
+};
+function tHome(){return `<div class="sec"><h3>حصص النهارده</h3>${[['KG2','8:45 ص'],['الصف الثالث','10:00 ص']].map(([c,t])=>`<div class="cardx" style="margin:0 0 10px"><div class="row sb"><b style="font-size:16px">${c}</b><span class="pill p-n">${t}</span></div><small style="color:var(--mut)">${CLS[c].length} طالب</small>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">${[['satt','الحضور'],['shw','واجب جديد'],['sgr','الدرجات'],['smsg','رسالة للأهالي']].map(([p,l])=>`<button class="ghost" data-a="scls" data-v="${p}:${c}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+ ${S.extraHw.length?`<div class="sec"><h3>واجبات نزّلتها</h3>${S.extraHw.map(h=>`<div class="li"><span class="tx"><b>${esc(h.t)}</b><small>${h.cls} · التسليم ${h.due}</small></span><span class="pill p-ok">وصل للأهالي</span></div>`).join('')}</div>`:''}<div style="height:16px"></div>`}
+function supHome(){return `<div class="sec"><div class="cardx" style="margin:0;display:flex;flex-direction:column;gap:10px;${S.trip?'background:var(--okbg)':''}">
+ <b style="font-size:16px">${S.trip?'رحلة الرجوع شغالة':'رحلة الرجوع · 2:05 م'}</b><small style="color:var(--mut)">${S.trip?'الأهالي بيشوفوا الباص على الخريطة دلوقتي':'أول ما تبدأي، مكان الباص بيظهر للأهالي'}</small>
+ <button class="${S.trip?'ghost':'big'}" data-a="strip">${S.trip?'خلّصي الرحلة':'ابدأي الرحلة'}</button></div></div>
+ <div class="sec"><h3>الطلاب في الباص</h3>${BUSK.map((n,i)=>{const b=S.board[i];return `<div class="li"><span class="tx"><b>${n}</b><small>${b==='on'?'في الباص':b==='off'?'نزل عند البيت':'لسه'}</small></span>${b==='off'?'<span class="pill p-ok">وصل</span>':`<button class="${b==='on'?'ghost':'prim'}" data-a="sboard" data-v="${i}:${b==='on'?'off':'on'}">${b==='on'?'نزل':'ركب'}</button>`}</div>`}).join('')}
+ <button class="ghost" style="width:100%;margin-top:4px" data-a="sdelay">بلّغي الأهالي إن الباص متأخر</button></div><div style="height:16px"></div>`}
+function rs(){const p=S.sp,f=SS[p]||SS.shome,el=$('sscr'),top=el.scrollTop;el.innerHTML=f();el.scrollTop=p===rs.last?top:0;rs.last=p;
+ $('snav').innerHTML=S.smode==='teacher'?`<div class="bnav">${[['shome','home','الرئيسية'],['satt','cal','الحضور'],['shw','book','واجب جديد'],['sgr','chart','الدرجات']].map(([g,i,l])=>`<button data-a="sgo" data-v="${g}" ${p===g?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</div>`:''}
+
 /* ---------- main render & events ---------- */
-function render(){const ad=S.role==='admin';$('parent').hidden=ad;$('admin').hidden=!ad;$('r-parent').setAttribute('aria-pressed',!ad);$('r-admin').setAttribute('aria-pressed',ad);ad?ra():rp()}
+function render(){const r=S.role;['parent','staff','admin'].forEach(x=>{$(x).hidden=r!==x;$('r-'+x).setAttribute('aria-pressed',r===x)});r==='admin'?ra():r==='staff'?rs():rp()}
 function snap(){try{window.claude?.hot?.snapshot(()=>S)}catch(e){}}
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,20));
 
@@ -458,6 +508,15 @@ function act(a,v,el){
  case 'openT':S.thread=v;go('chat');break;
  case 'openA':{S.ann=v;const an=S.anns.find(x=>x.id===v);if(an)an.seen=true;go('annd');break}
  case 'trip':S.trip=v||null;if(v){log(`ولي أمر يوسف ${v==='yes'?'وافق على رحلة KG2 ودفع 250 ج.م':'اعتذر عن رحلة KG2'}`,v==='yes'?'var(--ok)':'var(--bad)');toast(v==='yes'?'تمام، يوسف متسجل في الرحلة':'المدرسة وصلها اعتذارك')}rp();break;
+
+ case 'smode':if(S.role!=='staff'){S.role='staff';render()}S.smode=v;S.sp='shome';rs();break;
+ case 'sgo':S.sp=v;rs();break;
+ case 'scls':{if(S.role!=='staff'){S.role='staff';render()}const[pg,c]=v.split(':');S.smode='teacher';S.scls=c;S.sp=pg;rs();if(el.classList.contains('tryb')&&innerWidth<900)$('sscr').scrollIntoView({behavior:'smooth'});break}
+ case 'satt':{const[i,k]=v.split(':');S.satt[S.scls+'|'+i]=k;rs();break}
+ case 'ssaveAtt':{let n=0;CLS[S.scls].forEach((nm,i)=>{const k=S.satt[S.scls+'|'+i];if(k&&k!=='p'){n++;const kn=kidName(nm);if(kn)pnote(`${kn} اتسجّل ${k==='a'?'غايب':'متأخر'} في حصة الإنجليزي`)}});log(`Ms. Nour سجّلت حضور ${S.scls}${n?` · ${n} غياب وتأخير`:''}`);toast(n?`اتحفظ، واتبعت إشعار لـ ${n} ولي أمر`:'اتحفظ، الفصل كله حاضر');S.sp='shome';rs();break}
+ case 'strip':S.trip=!S.trip;if(S.trip){S.board={};log('باص 4 بدأ رحلة الرجوع','var(--ok)');pnote('باص 4 اتحرك من المدرسة');toast('الرحلة بدأت، والأهالي بيشوفوا الباص')}else{log('باص 4 خلّص رحلة الرجوع');toast('الرحلة خلصت')}rs();break;
+ case 'sboard':{if(!S.trip){toast('ابدأي الرحلة الأول');break}const[i,k]=v.split(':');S.board[i]=k;const nm=BUSK[i],kn=kidName(nm);if(kn)pnote(k==='on'?`${kn} ركب الباص`:`${kn} نزل من الباص عند البيت`);log(`${nm} ${k==='on'?'ركب':'نزل من'} باص 4`);toast(kn?`وصل إشعار لولي أمر ${kn}`:`اتسجّل ${k==='on'?'ركوب':'نزول'} ${nm}`);rs();break}
+ case 'sdelay':pnote('باص 4 متأخر حوالي 10 دقايق بسبب الزحمة');log('مشرفة باص 4 بلّغت بتأخير 10 دقايق','var(--warn)');toast('اتبعت تنبيه لأولياء أمور 26 طالب');break;
  case 'atab':S.a=v;ra();break;
  case 'openS':drawerS(v);break;
  case 'closeD':if(el.classList.contains('drawer')||el.tagName==='BUTTON')document.querySelector('.drawer')?.remove();break;
@@ -491,6 +550,10 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='cf'){const i=$('cin'),x=i.value.trim();if(!x)return;const t=S.threads.find(z=>z.id===S.thread);const now=nowT();t.m.push([1,x,now]);log(`رسالة من ولي أمر ${kid().name} لـ ${t.who}`);rp();const ty=$('typing');if(ty)ty.innerHTML=`<div class="bub them" style="color:var(--mut)">${t.who} بيكتب...</div>`;$('cin').focus();
   setTimeout(()=>{t.m.push([0,t.id==='t3'?'تمام يا فندم، هبلغ عم عادل.':t.id==='t2'?'تم، هنرد على حضرتك خلال اليوم.':'أكيد، شكراً لحضرتك. هتابع معاه بكره في الفصل.',now]);if(S.p==='chat'&&S.thread===t.id)rp();snap()},1600);snap()}
  if(f.id==='exf'){sheet('');log(`ولي أمر ${kid().name} بلّغ عن غياب ${$('exd')?.value||''}`.trim());toast('الغياب اتبلّغ للمدرسة');snap()}
+
+ if(f.id==='shf'){const c=$('hc').value,t=$('ht').value.trim(),d=$('hd2').value.trim(),due=$('hdue').value;if(!t||!d)return;S.extraHw.unshift({id:'x'+Date.now(),sub:'إنجليزي',t,d,due,cls:c});pnote(`واجب إنجليزي جديد لـ ${c==='KG2'?'يوسف':'ليلى'}: ${t}`);log(`Ms. Nour نزّلت واجب «${t}» لـ ${c}`);toast(`الواجب وصل لأولياء أمور ${CLS[c].length} طالب`);S.scls=c;S.sp='shome';rs();snap()}
+ if(f.id==='sgf'){log(`Ms. Nour رصدت درجات ${S.scls}`);pnote(`درجات ${$('gx').value.split(' · ')[0]} نزلت لـ ${S.scls==='KG2'?'يوسف':'ليلى'}`);toast('الدرجات اتحفظت ووصلت للأهالي');S.sp='shome';rs();snap()}
+ if(f.id==='smf'){const x=$('mt').value.trim();if(!x)return;const t=S.threads.find(z=>z.id==='t1');t.m.push([0,x,nowT()]);pnote(`رسالة جديدة من Ms. Nour`);log(`Ms. Nour بعتت رسالة لأهالي ${S.scls}`);toast(`الرسالة وصلت لـ ${CLS[S.scls].length} ولي أمر`);S.sp='shome';rs();snap()}
  if(f.id==='af'){const t=$('at').value.trim(),b=$('ab').value.trim(),w=$('aw').value;if(!t||!b)return;S.anns.unshift({id:'m'+Date.now(),t,b,d:'دلوقتي',need:false,mine:true,seen:false});S.sent++;log(`اتبعت إعلان «${t}» لـ ${w}`);toast('الإعلان اتبعت، بدّل لـ «ولي الأمر» تشوفه');ra();snap()}});
 
 function start(d){if(d&&d.p)S=Object.assign(fresh(),d);render()}
