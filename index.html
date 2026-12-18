@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quack School · ديمو نظام المدرسة</title>
+<meta name="claude:search" content="Interactive Arabic demo of a private school system: a parent mobile app and a school admin dashboard. Visitors switch roles and tap through homework, grades, attendance, online fee payment, canteen wallet, live bus tracking, messaging and announcements. Clean cobalt and coral product UI, right-to-left, works on phone and desktop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F5FB,#0D1120);--card:light-dark(#FFFFFF,#171C2E);--ink:light-dark(#101528,#EEF1FA);--mut:light-dark(#566079,#A7AFC6);--pri:light-dark(#2346D8,#7B93FF);--pri2:light-dark(#E8EDFF,#1E2748);--acc:light-dark(#E8532F,#FF8A6E);--accbg:light-dark(#FFEDE7,#3A1E17);--ok:light-dark(#137A43,#5BE08F);--okbg:light-dark(#E3F6EB,#12301F);--warn:light-dark(#9A5600,#FBBF24);--warnbg:light-dark(#FFF1DC,#33270F);--bad:light-dark(#B42318,#FF8A80);--badbg:light-dark(#FDECEA,#3A1715);--line:light-dark(#E2E6F0,#262D44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.2;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--pri)}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#2346D8;color:#fff;padding:28px 16px 84px}
+.top .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:#DCE4FF;margin-bottom:14px}
+.brand b{width:34px;height:34px;border-radius:11px;background:#FF6B4A;color:#fff;display:grid;place-items:center;font-size:18px}
+.top h1{font-size:clamp(30px,5vw,48px);color:#fff}
+.top p{margin:10px 0 0;color:#DCE4FF;max-width:560px;font-size:17px}
+.roles{display:flex;background:rgba(255,255,255,.14);border-radius:16px;padding:5px;gap:4px}
+.roles button{border:0;background:transparent;color:#fff;border-radius:12px;padding:10px 18px;font-weight:600;min-height:44px}
+.roles button[aria-pressed=true]{background:#fff;color:#2346D8}
+.stage{max-width:1240px;margin:-60px auto 0;padding:0 16px 40px}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0;text-align:center}
+</style>
+<header class="top">
+  <div class="in">
+    <div>
+      <div class="brand"><b>Q</b>Quack · ديمو تفاعلي</div>
+      <h1>نظام مدرستك، في إيدك</h1>
+      <p>جرّب بنفسك تطبيق ولي الأمر ولوحة إدارة المدرسة. دوس على أي حاجة، كل زرار شغال.</p>
+    </div>
+    <div class="roles" role="group" aria-label="اختار طريقة التجربة">
+      <button id="r-parent" data-a="role" data-v="parent" aria-pressed="true">ولي الأمر</button>
+      <button id="r-admin" data-a="role" data-v="admin" aria-pressed="false">إدارة المدرسة</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.pwrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.phone{width:390px;height:800px;background:var(--bg);border:10px solid #111526;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 30px 60px rgba(16,21,40,.25)}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+.guide{flex:0 1 360px;background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.guide h2{font-size:20px}
+.guide p{margin:0;color:var(--mut);font-size:15px}
+.tryb{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:transparent;border-radius:14px;padding:12px 14px;text-align:start;min-height:52px}
+.tryb:hover{border-color:var(--pri);background:var(--pri2)}
+.tryb i{width:34px;height:34px;border-radius:10px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;flex:none;font-style:normal}
+@media(max-width:600px){.phone{width:100%;height:calc(100svh - 24px);min-height:640px;border-width:0;border-radius:24px}.guide{display:none}.top{padding-bottom:76px}}
+</style>
+<main class="stage">
+  <section id="parent" class="pwrap">
+    <div class="phone" id="phone"><div class="scr" id="scr"></div><nav id="nav"></nav><div id="sheet"></div></div>
+    <aside class="guide">
+      <h2>جرّب دول</h2>
+      <p>اختصارات لأهم الحاجات اللي ولي الأمر بيعملها كل يوم.</p>
+      <button class="tryb" data-go="fees"><i data-ic="card"></i>ادفع القسط أونلاين</button>
+      <button class="tryb" data-go="bus"><i data-ic="bus"></i>تابع الباص لحظة بلحظة</button>
+      <button class="tryb" data-go="hw"><i data-ic="book"></i>شوف الواجبات وارفع الحل</button>
+      <button class="tryb" data-go="canteen"><i data-ic="cup"></i>اشحن محفظة الكانتين</button>
+      <button class="tryb" data-go="msgs"><i data-ic="chat"></i>ابعت رسالة للمدرسة</button>
+      <button class="tryb" data-go="att"><i data-ic="cal"></i>سجل الحضور والغياب</button>
+      <p style="margin-top:6px">وبعدها بدّل لـ «إدارة المدرسة» فوق، هتلاقي كل اللي عملته ظاهر عندهم.</p>
+    </aside>
+  </section>
+  <section id="admin" hidden></section>
+  <p class="note">كل الأسماء والأرقام في الديمو ده بيانات تجريبية.</p>
+</main>
+
+<style>
+/* parent app */
+.hd{background:#2346D8;color:#fff;padding:22px 18px 58px}
+.row{display:flex;align-items:center;gap:10px}
+.sb{justify-content:space-between}
+.ib{width:44px;height:44px;border-radius:14px;border:0;display:grid;place-items:center;position:relative;flex:none}
+.hd .ib{background:rgba(255,255,255,.16);color:#fff}
+.dot{position:absolute;top:8px;left:9px;min-width:17px;height:17px;border-radius:9px;background:#FF6B4A;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.chips{display:flex;gap:8px;margin-top:16px}
+.chip{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;min-height:40px}
+.chip[aria-pressed=true]{background:#fff;color:#2346D8;border-color:#fff}
+.cardx{background:var(--card);border-radius:20px;padding:16px;margin:0 14px}
+.lift{margin-top:-40px;box-shadow:0 10px 24px rgba(16,21,40,.1)}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{border:0;border-radius:16px;padding:12px;text-align:start;display:flex;flex-direction:column;gap:2px;min-height:86px}
+.tile small{font-size:12px}.tile b{font-size:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:18px 14px 4px}
+.q{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 0}
+.q i{width:54px;height:54px;border-radius:18px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-style:normal}
+.q.hot i{background:var(--accbg);color:var(--acc)}
+.sec{padding:18px 14px 0}
+.sec h3{font-size:16px;margin-bottom:10px}
+.li{width:100%;border:0;background:var(--card);border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:12px;text-align:start;margin-bottom:8px;min-height:56px}
+.li .tx{flex:1;display:flex;flex-direction:column}
+.li .tx b{font-size:14px;font-weight:600}.li .tx small{font-size:12px;color:var(--mut)}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-w{background:var(--warnbg);color:var(--warn)}.p-b{background:var(--badbg);color:var(--bad)}.p-n{background:var(--pri2);color:var(--pri)}
+.bar{display:flex;align-items:center;gap:12px;padding:20px 14px 8px;position:sticky;top:0;background:var(--bg);z-index:2}
+.bar .ib{background:var(--card);color:var(--ink)}
+.bar h2{font-size:19px;flex:1}
+.bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 6px 14px}
+.bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);padding:6px 0;min-height:48px}
+.bnav button[aria-current=page]{color:var(--pri)}
+.big{width:100%;min-height:54px;border:0;border-radius:16px;background:#E8532F;color:#fff;font-weight:700;font-size:16px}
+.ghost{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:600}
+.prim{min-height:44px;border:0;background:var(--pri);color:#fff;border-radius:12px;padding:8px 16px;font-weight:600}
+:root[data-theme=dark] .prim{color:#0D1120}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .prim{color:#0D1120}}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;margin:4px 14px 12px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;min-height:40px;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--pri2);color:var(--pri)}
+.track{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.track span{display:block;height:100%;border-radius:9px;background:var(--pri)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:13px}
+.cal span{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-weight:600}
+.sheet{position:absolute;inset:0;background:rgba(10,14,30,.45);display:flex;align-items:flex-end;z-index:20;animation:fd .2s}
+.sheet>div{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:16px 18px 24px;max-height:88%;overflow-y:auto;animation:up .25s}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+@keyframes up{from{transform:translateY(40px)}}@keyframes fd{from{opacity:0}}
+.opt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;width:100%;background:transparent;text-align:start;min-height:56px}
+.opt[aria-pressed=true]{border:2px solid var(--pri);background:var(--pri2)}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.bub{max-width:80%;padding:10px 13px;border-radius:18px;font-size:14px;margin-bottom:8px}
+.me{background:var(--pri);color:#fff;margin-inline-start:auto;border-end-start-radius:6px}
+:root[data-theme=dark] .me{color:#0D1120}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .me{color:#0D1120}}
+.them{background:var(--card);border-end-end-radius:6px}
+.inp{width:100%;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px;font-size:16px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#101528;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .25s;max-width:92vw;text-align:center}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--pri2);border-top-color:var(--pri);animation:sp 1s linear infinite;margin:20px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+/* admin */
+.win{background:var(--card);border-radius:24px;overflow:hidden;display:flex;flex-wrap:wrap;min-height:760px;box-shadow:0 30px 60px rgba(16,21,40,.15)}
+.side{flex:1 1 230px;background:#0F1A47;color:#C9D3FF;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.side .sch{color:#fff;font-weight:700;font-size:17px;padding:0 10px 16px;font-family:"Readex Pro",sans-serif}
+.side button{border:0;background:transparent;color:inherit;border-radius:12px;padding:10px 12px;text-align:start;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
+.side button[aria-current=page]{background:rgba(255,255,255,.13);color:#fff;font-weight:600}
+.side button:hover{color:#fff}
+.side .badge{margin-inline-start:auto;background:#FF6B4A;color:#fff;border-radius:9px;font-size:11px;padding:1px 7px;font-weight:700}
+.amain{flex:999 1 560px;padding:26px;display:flex;flex-direction:column;gap:18px;background:var(--bg)}
+.ah{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.ah h2{font-size:26px}.ah small{color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi small{color:var(--mut);font-size:13px}.kpi b{font-size:30px;font-family:"Readex Pro",sans-serif;line-height:1.2}
+.panels{display:flex;flex-wrap:wrap;gap:14px}
+.pan{background:var(--card);border-radius:18px;padding:18px;flex:1 1 300px;display:flex;flex-direction:column;gap:12px}
+.pan h3{font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:600;text-align:start;padding:8px}
+td{padding:10px 8px;border-top:1px solid var(--line);text-align:start}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--pri2)}
+.feed{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.feed div{display:flex;gap:10px;align-items:flex-start}
+.feed i{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.fld input,.fld textarea,.fld select{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px;font-weight:400}
+.drawer{position:fixed;inset:0;background:rgba(10,14,30,.45);z-index:50;display:flex;justify-content:flex-start;animation:fd .2s}
+.drawer>div{background:var(--card);width:min(420px,100%);height:100%;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:14px}
+.mark{display:flex;gap:6px}
+.mark button{min-height:40px;min-width:56px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:13px;font-weight:600}
+.mark button[aria-pressed=true].m-p{background:var(--okbg);color:var(--ok);border-color:transparent}
+.mark button[aria-pressed=true].m-a{background:var(--badbg);color:var(--bad);border-color:transparent}
+.mark button[aria-pressed=true].m-l{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.buses{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+@media(max-width:600px){.side{flex-direction:row;overflow-x:auto;padding:12px}.side .sch{display:none}.side button{flex:none}.amain{padding:16px}.win{border-radius:18px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+
+<footer style="background:#0F1A47;color:#C9D3FF;padding:28px 16px;text-align:center;font-size:15px">
+  <div style="font-family:'Readex Pro',sans-serif;color:#fff;font-size:20px;margin-bottom:6px">عايز النظام ده لمدرستك؟</div>
+  Quack بتصمم وتبني تطبيقات وأنظمة للمدارس على مقاس مدرستك. <a href="https://quack-agency.vercel.app" style="color:#FFB4A1;font-weight:600">quack-agency.vercel.app</a>
+</footer>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const IC={
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/>',
+chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+cup:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+back:'<path d="M9 18l6-6-6-6"/>',
+check:'<path d="M20 6L9 17l-5-5"/>',
+up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+mega:'<path d="M3 11l18-8v18L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+door:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+x:'<path d="M18 6L6 18M6 6l12 12"/>',
+lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+};
+const ic=(n,s=22)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+const $=id=>document.getElementById(id);
+
+const C={
+ y:{name:'يوسف',cls:'KG2',av:'ي',att:'حاضر',arr:'7:42 ص',due:18500,bus:'باص 4 · خط سموحة',
+  grades:[['عربي',94],['إنجليزي',88],['ماث',91],['ديسكفري',96],['رسم',99]],
+  comment:'يوسف بيشارك كويس جداً في الفصل، محتاج شوية تركيز في الكتابة بالإنجليزي.',
+  tt:[['8:00','عربي','Ms. سلمى'],['8:45','إنجليزي','Ms. Nour'],['9:30','فسحة',''],['10:00','ماث','Ms. Dina'],['10:45','ألعاب',''],['11:30','ديسكفري','Ms. Rana']]},
+ l:{name:'ليلى',cls:'الصف الثالث',av:'ل',att:'حاضرة',arr:'7:38 ص',due:21000,bus:'باص 4 · خط سموحة',
+  grades:[['عربي',89],['إنجليزي',95],['ماث',84],['ساينس',90],['دين',97],['كمبيوتر',100]],
+  comment:'ليلى متميزة في الإنجليزي والكمبيوتر، والماث محتاج مراجعة على القسمة.',
+  tt:[['8:00','ماث','Mr. Karim'],['8:45','ساينس','Ms. Mai'],['9:30','فسحة',''],['10:00','إنجليزي','Ms. Nour'],['10:45','عربي','أ. منى'],['11:30','كمبيوتر','Mr. Ali']]}
+};
+const HW0={
+ y:[{id:'h1',sub:'إنجليزي',t:'Letters A to F — tracing',due:'الأحد',d:'اكتب الحروف من A لـ F في كراسة الواجب، كل حرف سطرين، ولوّن الصورة اللي جنب كل حرف.'},
+    {id:'h2',sub:'ماث',t:'العد من 1 لـ 20',d:'صفحة 34 و35 في كتاب الماث، وصّل الأرقام بالترتيب.',due:'الاثنين'},
+    {id:'h3',sub:'عربي',t:'حرف الباء',d:'اكتب حرف الباء في أول ووسط وآخر الكلمة، 3 كلمات لكل واحدة.',due:'الثلاثاء'}],
+ l:[{id:'h4',sub:'ماث',t:'Division worksheet',due:'الأحد',d:'Solve questions 1 to 15 on the worksheet, show your work.'},
+    {id:'h5',sub:'ساينس',t:'دورة حياة الفراشة',due:'الثلاثاء',d:'ارسمي دورة حياة الفراشة على ورقة A4 واكتبي اسم كل مرحلة.'},
+    {id:'h6',sub:'عربي',t:'تعبير: يوم في المدرسة',due:'الأربعاء',d:'اكتبي 8 سطور عن يومك في المدرسة.'}]
+};
+const DAYS='المدرسة مقفولة الجمعة والسبت';
+
+function fresh(){return{
+ role:'parent',p:'home',stack:[],child:'y',hw:null,hwTab:'todo',done:{h3:true},uploaded:{},
+ thread:null,ann:null,sheet:null,pay:'fawry',paid:{y:false,l:false},ref:{},
+ wallet:{y:350,l:200},limit:{y:50,l:70},block:{sweets:true,soda:true},
+ trip:null,readN:false,
+ threads:[
+  {id:'t1',who:'Ms. Nour',role:'مدرسة الإنجليزي',m:[[0,'أهلاً بحضرتك، يوسف عمل شغل حلو النهارده في الـ phonics 👏'.replace(' 👏',''),'9:15 ص']]},
+  {id:'t2',who:'شؤون الطلبة',role:'الإدارة',m:[[0,'تم استلام شهادة الميلاد، شكراً لحضرتك.','أمس']]},
+  {id:'t3',who:'مس هبة',role:'مشرفة باص 4',m:[[0,'الباص هيتأخر 5 دقايق النهارده بسبب الزحمة.','أمس']]}],
+ anns:[
+  {id:'a1',t:'رحلة KG2 لحديقة أنطونيادس',b:'الرحلة يوم الأحد الجاي من 9 ص لـ 1 م. التكلفة 250 ج.م وبتتدفع من التطبيق. محتاجين موافقة حضرتك.',d:'من 2 ساعة',need:true,mine:false},
+  {id:'a2',t:'اجتماع أولياء الأمور',b:'اجتماع الترم الأول يوم الخميس 24 ديسمبر الساعة 5 م في مسرح المدرسة.',d:'أمس',need:false,mine:false},
+  {id:'a3',t:'إجازة نص السنة',b:'تبدأ إجازة نص السنة من 22 يناير وترجع الدراسة 7 فبراير.',d:'من 3 أيام',need:false,mine:false}],
+ feed:[],
+ a:'overview',q:'',cls:'all',open:null,attCls:'KG2',att:{},remind:{},apps:{},sent:0
+};}
+let S=fresh();
+
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
+const nowT=()=>{const d=new Date(),h=d.getHours();return `${h%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${h<12?'ص':'م'}`};
+const log=(t,c='var(--pri)')=>{S.feed.unshift({t,c,at:nowT()});};
+const kid=()=>C[S.child];
+const hwList=()=>HW0[S.child];
+const unread=()=>S.anns.filter(a=>!a.seen).length;
+
+/* ---------- parent screens ---------- */
+function bar(t,extra=''){return `<div class="bar"><button class="ib" data-a="back" aria-label="رجوع">${ic('back',20)}</button><h2>${t}</h2>${extra}</div>`}
+
+const P={
+home(){const k=kid(),paid=S.paid[S.child],pend=hwList().filter(h=>!S.done[h.id]).length;
+ return `<div class="hd"><div class="row sb"><div><div style="font-size:13px;color:#DCE4FF">صباح الخير</div><h2 style="font-size:22px">أ. محمد سامي</h2></div>
+ <button class="ib" data-go="notifs" aria-label="الإشعارات">${ic('bell')}${unread()?`<span class="dot">${unread()}</span>`:''}</button></div>
+ <div class="chips">${Object.keys(C).map(c=>`<button class="chip" data-a="child" data-v="${c}" aria-pressed="${S.child===c}">${C[c].name} · ${C[c].cls}</button>`).join('')}</div></div>
+ <div class="cardx lift"><div class="row sb"><b style="font-size:15px">النهارده</b><small style="color:var(--mut);font-size:12px">الخميس 17 ديسمبر</small></div>
+ <div class="tiles2"><button class="tile" data-go="att" style="background:var(--okbg);color:var(--ok)"><small>الحضور</small><b>${k.att}</b><small>وصل ${k.arr}</small></button>
+ <button class="tile" data-go="bus" style="background:var(--warnbg);color:var(--warn)"><small>الباص</small><b id="homeEta">${eta()} دقايق</b><small>في الطريق للبيت</small></button></div></div>
+ ${paid?'':`<div class="sec"><button class="li" data-go="fees" style="background:var(--accbg)"><span style="color:var(--acc)">${ic('card')}</span><span class="tx"><b>القسط التاني مستحق 1 يناير</b><small style="color:var(--ink)">${fmt(k.due)} ج.م · ادفع في دقيقة</small></span><span class="pill" style="background:#E8532F;color:#fff">ادفع</span></button></div>`}
+ <div class="grid4">
+ ${[['hw','book','الواجبات',pend],['grades','chart','الدرجات'],['fees','card','المصروفات'],['canteen','cup','الكانتين'],['tt','clock','الجدول'],['att','cal','الحضور'],['msgs','chat','الرسائل'],['bus','bus','الباص']].map(([g,i,l,n])=>`<button class="q ${g==='fees'&&!paid?'hot':''}" data-go="${g}"><i style="position:relative">${ic(i,24)}${n?`<span class="dot" style="top:-4px;left:-4px">${n}</span>`:''}</i>${l}</button>`).join('')}
+ </div>
+ <div class="sec"><div class="row sb"><h3>الإعلانات</h3><button class="ghost" style="min-height:36px;padding:4px 12px;font-size:13px" data-go="notifs">الكل</button></div>
+ ${S.anns.slice(0,3).map(annRow).join('')}</div><div style="height:16px"></div>`},
+att(){const k=kid();const ab=S.child==='y'?[8,14]:[9],late=S.child==='y'?[15]:[3,15];let c='';
+ const off=d=>{const w=(d+1)%7;return w===5||w===6};
+ for(let i=0;i<2;i++)c+='<span></span>';
+ for(let d=1;d<=31;d++){let st='';if(d>17)st='color:var(--mut)';else if(off(d))st='color:var(--mut);opacity:.5';else if(ab.includes(d))st='background:var(--badbg);color:var(--bad)';else if(late.includes(d))st='background:var(--warnbg);color:var(--warn)';else st='background:var(--okbg);color:var(--ok)';if(d===17)st+=';outline:2px solid var(--pri)';c+=`<span style="${st}">${d}</span>`}
+ const days=13-ab.length;
+ return bar('الحضور والغياب')+`<div class="cardx"><div class="row sb" style="margin-bottom:12px"><b>ديسمبر 2026</b><span class="pill p-n">${k.name}</span></div>
+ <div class="cal" style="margin-bottom:6px;color:var(--mut);font-size:11px">${['ح','ن','ث','ر','خ','ج','س'].map(x=>`<b>${x}</b>`).join('')}</div><div class="cal">${c}</div></div>
+ <div class="sec"><div class="tiles2" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ <div class="tile" style="background:var(--okbg);color:var(--ok)"><small>حضور</small><b>${days}</b></div>
+ <div class="tile" style="background:var(--warnbg);color:var(--warn)"><small>تأخير</small><b>${late.length}</b></div>
+ <div class="tile" style="background:var(--badbg);color:var(--bad)"><small>غياب</small><b>${ab.length}</b></div></div>
+ <p style="font-size:13px;color:var(--mut)">${DAYS}. بيوصلك إشعار أول ما ابنك يعدّي من البوابة.</p>
+ <button class="li" data-a="excuse"><span style="color:var(--pri)">${ic('up')}</span><span class="tx"><b>بلّغ عن غياب أو استئذان</b><small>ابعت للمدرسة قبلها</small></span></button></div>`},
+hw(){const L=hwList().filter(h=>S.hwTab==='todo'?!S.done[h.id]:S.done[h.id]);
+ return bar('الواجبات')+`<div class="seg"><button data-a="hwTab" data-v="todo" aria-pressed="${S.hwTab==='todo'}">المطلوب</button><button data-a="hwTab" data-v="done" aria-pressed="${S.hwTab==='done'}">اتسلّم</button></div>
+ <div style="padding:0 14px">${L.length?L.map(h=>`<button class="li" data-a="openHw" data-v="${h.id}"><span class="logo" style="background:var(--pri2);color:var(--pri)">${ic('book',20)}</span><span class="tx"><b>${h.t}</b><small>${h.sub} · التسليم ${h.due}</small></span>${S.done[h.id]?'<span class="pill p-ok">اتسلّم</span>':'<span class="pill p-w">مطلوب</span>'}</button>`).join(''):`<div class="cardx" style="margin:0;text-align:center;color:var(--mut)">${S.hwTab==='todo'?'مفيش واجبات مطلوبة، برافو!':'لسه مفيش واجبات اتسلمت.'}</div>`}</div>`},
+hwd(){const h=hwList().find(x=>x.id===S.hw);if(!h)return P.hw();const d=S.done[h.id];
+ return bar(h.sub)+`<div class="cardx"><span class="pill p-n">${h.sub}</span><h2 style="font-size:20px;margin:10px 0 6px">${h.t}</h2><p style="margin:0;color:var(--mut);font-size:15px">${h.d}</p>
+ <div class="row" style="margin-top:14px;font-size:13px;color:var(--mut)">${ic('cal',18)} التسليم يوم ${h.due}</div></div>
+ <div class="sec">${S.uploaded[h.id]?`<div class="li" style="background:var(--okbg)"><span style="color:var(--ok)">${ic('check')}</span><span class="tx"><b>${esc(S.uploaded[h.id])}</b><small>اترفع للمدرسة</small></span></div>`:''}
+ <label class="li" style="cursor:pointer;border:2px dashed var(--line);background:transparent"><span style="color:var(--pri)">${ic('up')}</span><span class="tx"><b>${S.uploaded[h.id]?'ارفع صورة تانية':'ارفع صورة الحل'}</b><small>من الكاميرا أو الصور</small></span><input id="hwfile" type="file" accept="image/*" data-hw="${h.id}" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+ <button class="big" data-a="hwDone" data-v="${h.id}" style="${d?'background:var(--okbg);color:var(--ok)':''}">${d?'اتعلّم إنه اتسلّم ✓'.replace(' ✓',''):'علّم إنه اتعمل'}</button></div>`},
+grades(){const k=kid(),g=k.grades,avg=Math.round(g.reduce((a,b)=>a+b[1],0)/g.length);
+ return bar('الدرجات')+`<div class="cardx" style="background:#2346D8;color:#fff"><small style="color:#DCE4FF">متوسط ${k.name} في امتحانات أكتوبر</small><div style="font-size:44px;font-weight:700;font-family:'Readex Pro'">${avg}%</div><small style="color:#DCE4FF">أعلى من متوسط الفصل بـ 6%</small></div>
+ <div class="sec"><div class="cardx" style="margin:0;display:flex;flex-direction:column;gap:12px">${g.map(([s,v])=>`<div><div class="row sb" style="font-size:14px;margin-bottom:4px"><b style="font-weight:600">${s}</b><span>${v}/100</span></div><div class="track"><span style="width:${v}%;background:${v>=90?'var(--pri)':'var(--acc)'}"></span></div></div>`).join('')}</div></div>
+ <div class="sec"><h3>رأي الميس</h3><div class="cardx" style="margin:0;font-size:15px">${k.comment}</div></div><div style="height:16px"></div>`},
+tt(){const k=kid();return bar('جدول النهارده')+`<div class="seg">${['أحد','اثنين','تلات','أربع','خميس'].map((d,i)=>`<button data-a="ttDay" aria-pressed="${i===4}">${d}</button>`).join('')}</div>
+ <div style="padding:0 14px">${k.tt.map(([t,s,w])=>`<div class="li" style="${s==='فسحة'?'background:var(--warnbg)':''}"><b style="width:46px;color:var(--pri);font-size:14px">${t}</b><span class="tx"><b>${s}</b>${w?`<small>${w}</small>`:''}</span></div>`).join('')}</div>`},
+fees(){const k=kid(),paid=S.paid[S.child],pct=paid?75:50;
+ return bar(`المصروفات · ${k.name}`)+`<div class="cardx" style="background:#2346D8;color:#fff;display:flex;flex-direction:column;gap:12px">
+ <small style="color:#DCE4FF">${paid?'القسط التاني اتدفع':'القسط التاني · مستحق 1 يناير'}</small>
+ <div style="font-size:34px;font-weight:700;font-family:'Readex Pro'">${paid?'مفيش مستحقات':fmt(k.due)+' ج.م'}</div>
+ <div class="track" style="background:rgba(255,255,255,.22)"><span style="width:${pct}%;background:#FF8A6E"></span></div>
+ <div class="row sb" style="font-size:12px;color:#DCE4FF"><span>اتدفع ${pct}% من مصروفات السنة</span><span>قسط ${paid?3:2} من 4</span></div></div>
+ <div class="sec"><h3>الأقساط</h3>
+ ${[['القسط الأول','اتدفع 1 سبتمبر · فوري',1],['القسط التاني',paid?`اتدفع النهارده · ${S.ref[S.child]||''}`:'مستحق 1 يناير',paid?1:2],['القسط التالت','1 مارس',3],['القسط الرابع','1 مايو',3],['اشتراك الباص','اتدفع 1 سبتمبر · كارت',1]].map(([n,d,s])=>`<button class="li" data-a="${s===1?'receipt':s===2?'paysheet':'later'}"><span class="tx"><b>${n}</b><small>${d}</small></span><span class="pill ${s===1?'p-ok':s===2?'p-w':'p-n'}">${s===1?'مدفوع':s===2?'مستحق':'لسه'}</span></button>`).join('')}
+ </div><div style="padding:8px 14px 18px">${paid?`<button class="big" style="background:var(--okbg);color:var(--ok)" data-a="receipt">شوف الإيصال</button>`:`<button class="big" data-a="paysheet">ادفع ${fmt(k.due)} ج.م</button>`}</div>`},
+canteen(){const c=S.child,k=kid();
+ return bar('محفظة الكانتين')+`<div class="cardx" style="display:flex;flex-direction:column;gap:6px"><small style="color:var(--mut)">رصيد ${k.name}</small><div style="font-size:38px;font-weight:700;font-family:'Readex Pro';color:var(--pri)">${fmt(S.wallet[c])} ج.م</div>
+ <div class="row" style="gap:8px;margin-top:6px">${[100,200,500].map(v=>`<button class="ghost" style="flex:1" data-a="topup" data-v="${v}">+${v}</button>`).join('')}</div></div>
+ <div class="sec"><div class="cardx" style="margin:0"><label for="lim" class="row sb" style="font-weight:600;font-size:14px"><span>أقصى صرف في اليوم</span><span id="limv" style="color:var(--pri)">${S.limit[c]} ج.م</span></label>
+ <input id="lim" type="range" min="20" max="200" step="10" value="${S.limit[c]}" data-a="limit" style="width:100%;accent-color:#2346D8;margin-top:10px;height:30px"></div></div>
+ <div class="sec"><h3>ممنوع يشتري</h3>${[['sweets','حلويات وشيبسي'],['soda','مشروبات غازية']].map(([id,l])=>`<label class="li" style="cursor:pointer"><span class="tx"><b>${l}</b></span><input type="checkbox" data-a="block" data-v="${id}" ${S.block[id]?'checked':''} style="width:24px;height:24px;accent-color:#2346D8"></label>`).join('')}</div>
+ <div class="sec"><h3>آخر مشتريات</h3>${[['سندوتش جبنة رومي','النهارده 10:05 ص',25],['عصير برتقان','النهارده 10:05 ص',15],['مياه صغيرة','أمس 12:10 م',7]].map(([n,d,v])=>`<div class="li"><span class="tx"><b>${n}</b><small>${d}</small></span><b style="font-size:14px">-${v} ج.م</b></div>`).join('')}</div><div style="height:16px"></div>`},
+bus(){const k=kid();
+ return `<div style="position:relative;height:100%;min-height:620px;background:var(--pri2)">
+ <svg aria-hidden="true" viewBox="0 0 370 440" style="position:absolute;inset:0 0 auto 0;width:100%;height:440px" preserveAspectRatio="xMidYMid slice">
+ <path d="M-10 110L380 80M-10 290L380 320M70-10L110 450M250-10L230 450M-10 400L380 385" style="stroke:var(--card)" stroke-width="16" fill="none"/>
+ <rect x="130" y="140" width="80" height="110" rx="12" style="fill:var(--okbg)"/>
+ <path id="route" d="M100 60L240 85L236 200L112 290L228 392" stroke="#2346D8" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/>
+ <circle cx="100" cy="60" r="9" style="fill:var(--card)" stroke="#2346D8" stroke-width="4"/><circle cx="228" cy="392" r="12" fill="#E8532F" stroke="#fff" stroke-width="4"/>
+ <g id="busm"><circle r="22" fill="#2346D8"/><g transform="translate(-12 -12)" stroke="#fff" fill="none" stroke-width="2" stroke-linecap="round">${IC.bus}</g></g></svg>
+ <div class="bar" style="background:transparent;position:absolute;inset:0 0 auto 0"><button class="ib" data-a="back" aria-label="رجوع">${ic('back',20)}</button><h2 style="background:var(--card);border-radius:14px;padding:9px 14px;font-size:16px;flex:none">${k.bus}</h2></div>
+ <div style="position:absolute;bottom:0;inset-inline:0;background:var(--card);border-radius:26px 26px 0 0;padding:14px 18px 20px;display:flex;flex-direction:column;gap:14px">
+ <div class="grab" style="margin-bottom:0"></div>
+ <div class="row sb"><div><small style="color:var(--mut)">${k.name} هيوصل البيت خلال</small><div id="busEta" style="font-size:30px;font-weight:700;color:var(--pri);font-family:'Readex Pro'">${eta()} دقايق</div></div><span class="pill p-ok">ركب 2:05 م</span></div>
+ <div class="row" style="background:var(--bg);border-radius:16px;padding:10px"><span class="logo" style="background:var(--pri2);color:var(--pri);border-radius:50%">ع</span><span class="tx" style="flex:1;display:flex;flex-direction:column"><b style="font-size:14px">عم عادل · السواق</b><small style="color:var(--mut);font-size:12px">مس هبة · المشرفة</small></span>
+ <button class="ib" data-go="chat3" aria-label="رسالة للمشرفة" style="background:var(--pri2);color:var(--pri)">${ic('chat',20)}</button><button class="ib" data-a="call" aria-label="اتصال بالمشرفة" style="background:#2346D8;color:#fff">${ic('phone',20)}</button></div>
+ <label class="row sb" style="font-size:14px;font-weight:600;cursor:pointer">ابعتلي إشعار لما الباص يقرب<input type="checkbox" checked style="width:24px;height:24px;accent-color:#2346D8" data-a="busN"></label></div></div>`},
+msgs(){return bar('الرسائل')+`<div style="padding:0 14px">${S.threads.map(t=>`<button class="li" data-a="openT" data-v="${t.id}"><span class="logo" style="background:var(--pri2);color:var(--pri);border-radius:50%">${t.who.replace('Ms. ','')[0]}</span><span class="tx"><b>${t.who} <small style="font-weight:400">· ${t.role}</small></b><small>${esc(t.m[t.m.length-1][1]).slice(0,42)}</small></span><small style="color:var(--mut);font-size:11px">${t.m[t.m.length-1][2]}</small></button>`).join('')}</div>`},
+chat(){const t=S.threads.find(x=>x.id===S.thread);if(!t)return P.msgs();
+ return `<div style="display:flex;flex-direction:column;height:100%">`+bar(`${t.who}`,`<span class="pill p-n">${t.role}</span>`)+`<div id="msgs" style="flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column">${t.m.map(([me,x,at])=>`<div class="bub ${me?'me':'them'}">${esc(x)}<div style="font-size:10px;opacity:.7;margin-top:2px">${at}</div></div>`).join('')}<div id="typing"></div></div>
+ <form id="cf" class="row" style="padding:10px 12px;background:var(--card);border-top:1px solid var(--line)"><label for="cin" style="position:absolute;width:1px;height:1px;overflow:hidden">رسالتك</label><input id="cin" class="inp" placeholder="اكتب رسالتك..." autocomplete="off"><button class="ib" style="background:#2346D8;color:#fff" aria-label="إرسال">${ic('send',20)}</button></form></div>`},
+notifs(){S.anns.forEach(a=>a.seen=true);return bar('الإشعارات')+`<div style="padding:0 14px">${S.anns.map(annRow).join('')}
+ <div class="li"><span style="color:var(--ok)">${ic('check')}</span><span class="tx"><b>${kid().name} وصل المدرسة</b><small>النهارده ${kid().arr}</small></span></div>
+ <div class="li"><span style="color:var(--pri)">${ic('chart')}</span><span class="tx"><b>درجات أكتوبر نزلت</b><small>من أسبوع</small></span></div></div>`},
+annd(){const a=S.anns.find(x=>x.id===S.ann);if(!a)return P.home();
+ return bar('إعلان')+`<div class="cardx"><small style="color:var(--mut)">${a.d}${a.mine?' · من إدارة المدرسة':''}</small><h2 style="font-size:21px;margin:6px 0 10px">${esc(a.t)}</h2><p style="margin:0;font-size:15px">${esc(a.b)}</p></div>
+ ${a.need?`<div class="sec">${S.trip?`<div class="li" style="background:${S.trip==='yes'?'var(--okbg)':'var(--badbg)'}"><span class="tx"><b>${S.trip==='yes'?'وافقت على الرحلة واتدفعت 250 ج.م':'اعتذرت عن الرحلة'}</b><small>المدرسة وصلها ردك</small></span><button class="ghost" data-a="trip" data-v="">غيّر</button></div>`:`<div class="row"><button class="big" data-a="trip" data-v="yes">موافق وادفع 250 ج.م</button><button class="ghost" style="min-height:54px" data-a="trip" data-v="no">مش هيروح</button></div>`}</div>`:''}`}
+};
+const annRow=a=>`<button class="li" data-a="openA" data-v="${a.id}"><span style="width:10px;height:10px;border-radius:50%;flex:none;background:${a.seen?'var(--line)':'#E8532F'}"></span><span class="tx"><b>${esc(a.t)}</b><small>${a.d}${a.need&&!S.trip?' · محتاج موافقتك':''}</small></span></button>`;
+
+/* bus motion */
+let prog=.42;const eta=()=>Math.max(1,Math.round((1-prog)*14));
+function placeBus(){const r=$('route'),m=$('busm');if(!r||!m)return;const L=r.getTotalLength(),p=r.getPointAtLength(L*prog);m.setAttribute('transform',`translate(${p.x} ${p.y})`);const e=$('busEta');if(e)e.textContent=eta()+' دقايق'}
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+setInterval(()=>{if(still.matches)return;prog+=.004;if(prog>1)prog=.2;placeBus();const h=$('homeEta');if(h)h.textContent=eta()+' دقايق'},400);
+
+/* sheets */
+function sheet(h){$('sheet').innerHTML=h?`<div class="sheet" data-a="close"><div role="dialog" aria-modal="true"><div class="grab"></div>${h}</div></div>`:''}
+const METH=[['fawry','فوري','كود تدفعه من أي فرع أو من الموبايل','#FFC20E','#1A1A1A','F'],['insta','InstaPay','تحويل فوري من حسابك البنكي','#4B1E78','#fff','IP'],['card','كارت بنكي','Visa أو Mastercard','#1A1F71','#fff','V'],['wallet','محفظة موبايل','فودافون كاش وغيرها','#E60000','#fff','W']];
+function paySheet(){const k=kid();sheet(`<h2 style="font-size:20px">ادفع القسط التاني</h2><p style="color:var(--mut);margin:4px 0 14px">${k.name} · ${fmt(k.due)} ج.م</p>
+ ${METH.map(([id,n,d,bg,fg,s])=>`<button class="opt" data-a="method" data-v="${id}" aria-pressed="${S.pay===id}"><span class="logo" style="background:${bg};color:${fg}">${s}</span><span class="tx" style="flex:1;display:flex;flex-direction:column"><b style="font-size:15px">${n}</b><small style="color:var(--mut);font-size:12px">${d}</small></span></button>`).join('')}
+ <button class="big" data-a="doPay" style="margin-top:6px">${ic('lock',18)} ادفع ${fmt(k.due)} ج.م</button><p style="font-size:12px;color:var(--mut);text-align:center;margin:8px 0 0">ديمو، مفيش فلوس حقيقية بتتدفع.</p>`)}
+function receipt(){const c=S.child,k=kid(),m=METH.find(x=>x[0]===S.pay);sheet(`<div style="text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px">${ic('check',32)}</div><h2 style="font-size:22px">${S.paid[c]?'الدفع تم بنجاح':'إيصال القسط الأول'}</h2></div>
+ <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">${[['الطالب',`${k.name} · ${k.cls}`],['المبلغ',S.paid[c]?fmt(k.due)+' ج.م':'18,500 ج.م'],['طريقة الدفع',S.paid[c]?m[1]:'فوري'],['رقم العملية',S.ref[c]||'QS-48120'],['التاريخ',S.paid[c]?'17 ديسمبر 2026':'1 سبتمبر 2026']].map(([a,b])=>`<div class="row sb" style="border-bottom:1px solid var(--line);padding-bottom:8px"><span style="color:var(--mut)">${a}</span><b>${b}</b></div>`).join('')}</div>
+ <button class="prim" style="width:100%;margin-top:16px;min-height:50px" data-a="close">تمام</button>`)}
+
+/* ---------- render parent ---------- */
+const TABS=[['home','home','الرئيسية'],['fees','card','المصروفات'],['bus','bus','الباص'],['msgs','chat','الرسائل']];
+function rp(){const p=S.p,f=P[p]||P.home;$('scr').innerHTML=f();$('scr').scrollTop=0;
+ $('nav').innerHTML=`<div class="bnav">${TABS.map(([g,i,l])=>`<button data-go="${g}" ${(p===g||(g==='msgs'&&p==='chat'))?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</div>`;
+ $('nav').style.display=p==='chat'?'none':'';
+ placeBus();const m=$('msgs');if(m)m.scrollTop=m.scrollHeight;}
+function go(p,keep){if(p==='chat3'){S.thread='t3';p='chat'}if(!keep&&S.p!==p)S.stack.push(S.p);if(['home','fees','bus','msgs'].includes(p)&&!keep)S.stack=p==='home'?[]:['home'];S.p=p;sheet('');rp();snap()}
+
+/* ---------- admin ---------- */
+const NAMES=[['يوسف محمد سامي','KG2','محمد سامي'],['ليلى محمد سامي','الصف 3','محمد سامي'],['مريم خالد','الصف 2','خالد فؤاد'],['عمر هشام','KG1','هشام عادل'],['سلمى أحمد','الصف 5','أحمد رمزي'],['آدم طارق','KG2','طارق سعيد'],['جنى مصطفى','الصف 1','مصطفى نبيل'],['مالك وليد','الصف 4','وليد حسن'],['فريدة شريف','KG2','شريف منير'],['زياد عمرو','الصف 6','عمرو جلال'],['تيا كريم','KG2','كريم يسري'],['حمزة إيهاب','الصف 3','إيهاب لطفي']];
+const ST=NAMES.map(([n,c,p],i)=>({id:'s'+i,n,c,p,att:[97,95,88,92,90,98,94,85,99,91,96,93][i],fee:i===2||i===3||i===4?'late':i<2?'due':'ok'}));
+const feeOf=s=>s.id==='s0'?(S.paid.y?'ok':'due'):s.id==='s1'?(S.paid.l?'ok':'due'):s.fee;
+const FP={ok:['p-ok','مدفوع'],due:['p-w','مستحق'],late:['p-b','متأخر']};
+const LATE=[['مريم خالد','الصف 2',18500,12],['عمر هشام','KG1',15000,9],['سلمى أحمد','الصف 5',21000,4],['نور حسام','الصف 4',19500,3],['ياسين رامي','KG1',15000,2]];
+const APPS=[['a1','تاليا أيمن','KG1','4 سنين'],['a2','عز الدين ماجد','الصف 1','6 سنين'],['a3','رقية حازم','KG2','5 سنين'],['a4','سيف معتز','الصف 2','7 سنين']];
+const BUS=[['باص 1','خط ستانلي','عم سيد',32,.8,'في الطريق'],['باص 2','خط كفر عبده','عم ربيع',28,1,'وصل'],['باص 3','خط سيدي جابر','عم فتحي',30,.55,'في الطريق'],['باص 4','خط سموحة','عم عادل',26,null,'في الطريق'],['باص 5','خط ميامي','عم حمدي',34,.3,'متأخر 6 د']];
+const MENU=[['overview','grid','النظرة العامة'],['students','users','الطلاب'],['attendance','cal','الحضور'],['fees','card','المصروفات'],['buses','bus','الباصات'],['ann','mega','الإعلانات'],['apps','door','التقديم الجديد']];
+const kpi=(l,v,s,c='')=>`<div class="kpi"><small>${l}</small><b style="${c}">${v}</b><small>${s}</small></div>`;
+
+const A={
+overview(){const paidN=(S.paid.y?1:0)+(S.paid.l?1:0);const col=62+paidN;
+ return head('النظرة العامة','الخميس 17 ديسمبر · الترم الأول',`<button class="prim" data-a="atab" data-v="ann">${ic('mega',18)} ابعت إعلان</button>`)+
+ `<div class="kpis">${kpi('إجمالي الطلاب','1,240','في 14 فصل')}${kpi('الحضور النهارده','94%','74 غياب · الأهالي اتبلغوا','color:var(--ok)')}${kpi('المحصّل من القسط التاني',col+'%',paidN?`+${paidN} دفع أونلاين من الديمو`:'81% منه أونلاين','color:var(--pri)')}${kpi('متأخرات',(38-Object.keys(S.remind).length)+' طالب','تذكير تلقائي بكره 9 ص','color:var(--warn)')}</div>
+ <div class="panels"><div class="pan" style="flex:2 1 380px"><div class="row sb"><h3>اللي حصل النهارده</h3><span class="pill p-n">مباشر</span></div><div class="feed">${S.feed.slice(0,6).map(f=>`<div><i style="background:${f.c}"></i><span style="flex:1">${esc(f.t)}</span><small style="color:var(--mut)">${f.at}</small></div>`).join('')}
+ <div><i style="background:var(--ok)"></i><span style="flex:1">1,166 طالب عدّوا من البوابة</span><small style="color:var(--mut)">7:55 ص</small></div><div><i style="background:var(--warn)"></i><span style="flex:1">باص 5 متأخر 6 دقايق، الأهالي اتبلغوا</span><small style="color:var(--mut)">1:58 م</small></div><div><i style="background:var(--pri)"></i><span style="flex:1">رحلة KG2: 41 موافقة من 58</span><small style="color:var(--mut)">12:30 م</small></div></div>
+ ${S.feed.length?'':'<small style="color:var(--mut)">جرّب تدفع قسط أو تبعت رسالة من تطبيق ولي الأمر، هتظهر هنا.</small>'}</div>
+ <div class="pan"><h3>الحضور حسب المرحلة</h3>${[['KG',97],['ابتدائي',95],['إعدادي',91],['الباصات في المعاد',88]].map(([l,v],i)=>`<div><div class="row sb" style="font-size:14px;margin-bottom:4px"><span>${l}</span><b>${v}%</b></div><div class="track"><span style="width:${v}%;${i===3?'background:var(--acc)':''}"></span></div></div>`).join('')}
+ <button class="ghost" data-a="atab" data-v="attendance">سجّل حضور فصل</button></div></div>`},
+students(){return head('الطلاب','1,240 طالب · بيظهر هنا 12 للتجربة')+`<div class="row" style="flex-wrap:wrap"><label for="sq" style="position:absolute;width:1px;height:1px;overflow:hidden">بحث</label><input id="sq" class="inp" style="flex:1 1 220px" placeholder="دوّر باسم الطالب أو ولي الأمر" value="${esc(S.q)}">
+ <label for="scls" style="position:absolute;width:1px;height:1px;overflow:hidden">الفصل</label><select id="scls" class="inp" style="flex:0 1 170px">${['all','KG1','KG2','الصف 1','الصف 2','الصف 3','الصف 4','الصف 5','الصف 6'].map(c=>`<option value="${c}" ${S.cls===c?'selected':''}>${c==='all'?'كل الفصول':c}</option>`).join('')}</select></div>
+ <div class="pan" style="padding:8px 12px"><table class="stack"><thead><tr><th>الطالب</th><th>الفصل</th><th>ولي الأمر</th><th>الحضور</th><th>المصروفات</th></tr></thead><tbody id="stb">${stRows()}</tbody></table></div>`},
+attendance(){const L=ST.filter(s=>s.c===S.attCls);const cls=['KG1','KG2','الصف 1','الصف 2','الصف 3','الصف 5'];
+ return head('تسجيل الحضور','النهارده · الحصة الأولى')+`<div class="row" style="flex-wrap:wrap;gap:8px">${cls.map(c=>`<button class="ghost" data-a="attCls" data-v="${c}" style="${S.attCls===c?'background:var(--pri2);color:var(--pri);border-color:var(--pri)':''}">${c}</button>`).join('')}</div>
+ <div class="pan">${L.length?L.map(s=>{const v=S.att[s.id]||'p';return `<div class="row sb" style="flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px"><b style="font-weight:600">${s.n}</b><div class="mark">${[['p','حاضر'],['l','متأخر'],['a','غايب']].map(([k,l])=>`<button class="m-${k}" data-a="mark" data-v="${s.id}:${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div></div>`}).join(''):'<small style="color:var(--mut)">الفصل ده مفيهوش طلاب في الديمو، جرّب KG2.</small>'}
+ ${L.length?`<button class="prim" data-a="saveAtt" style="align-self:flex-start">حفظ وبلّغ أولياء الأمور</button>`:''}</div>`},
+fees(){const paidN=(S.paid.y?1:0)+(S.paid.l?1:0);return head('المصروفات','السنة الدراسية 2026/2027',`<button class="prim" data-a="remindAll">ذكّر كل المتأخرين</button>`)+
+ `<div class="kpis">${kpi('المطلوب للقسط التاني','22.9 م ج.م','1,240 طالب')}${kpi('اتحصّل',(62+paidN)+'%','14.2 م ج.م','color:var(--ok)')}${kpi('دفع أونلاين','81%','فوري · InstaPay · كارت','color:var(--pri)')}</div>
+ <div class="pan"><h3>نسبة التحصيل لكل قسط</h3>${[['القسط الأول',98],['القسط التاني',62+paidN],['القسط التالت',4],['اشتراك الباص',96]].map(([l,v])=>`<div><div class="row sb" style="font-size:14px;margin-bottom:4px"><span>${l}</span><b>${v}%</b></div><div class="track"><span style="width:${v}%"></span></div></div>`).join('')}</div>
+ <div class="pan"><h3>متأخرين عن القسط التاني</h3><div class="scroll"><table class="stack"><thead><tr><th>الطالب</th><th>الفصل</th><th>المبلغ</th><th>متأخر من</th><th></th></tr></thead><tbody>${LATE.map(([n,c,v,d],i)=>`<tr><td><b style="font-weight:600">${n}</b></td><td>${c}</td><td>${fmt(v)} ج.م</td><td style="color:var(--warn)">${d} يوم</td><td>${S.remind[i]?'<span class="pill p-ok">اتبعت تذكير</span>':`<button class="ghost" data-a="remind" data-v="${i}">ذكّر</button>`}</td></tr>`).join('')}</tbody></table></div></div>`},
+buses(){return head('الباصات','5 باصات في الطريق دلوقتي')+`<div class="buses">${BUS.map(([n,l,d,k,p,s],i)=>{const pp=p===null?prog:p;return `<div class="pan" style="gap:8px"><div class="row sb"><h3>${n}</h3><span class="pill ${s==='وصل'?'p-ok':s.startsWith('متأخر')?'p-b':'p-n'}">${s}</span></div><small style="color:var(--mut)">${l} · ${d} · ${k} طالب</small><div class="track"><span ${p===null?'id="adBus"':''} style="width:${Math.round(pp*100)}%"></span></div>${i===3?'<small style="color:var(--mut)">ده نفس الباص اللي ولي الأمر بيتابعه في التطبيق</small>':''}</div>`}).join('')}</div>`},
+ann(){return head('الإعلانات','بيوصل إشعار على موبايل كل ولي أمر')+`<div class="panels"><form id="af" class="pan" style="flex:1 1 340px">
+ <h3>إعلان جديد</h3><label class="fld" for="at">العنوان<input id="at" required placeholder="مثلاً: يوم رياضي الخميس الجاي"></label>
+ <label class="fld" for="ab">التفاصيل<textarea id="ab" rows="4" required placeholder="اكتب التفاصيل اللي محتاج الأهالي يعرفوها"></textarea></label>
+ <label class="fld" for="aw">يتبعت لـ<select id="aw"><option>كل أولياء الأمور</option><option>KG بس</option><option>ابتدائي بس</option><option>باص 4 بس</option></select></label>
+ <button class="prim" style="min-height:50px">${ic('send',18)} ابعت الإعلان</button>
+ <small style="color:var(--mut)">ابعت إعلان وبعدين ارجع لـ «ولي الأمر»، هتلاقيه وصل.</small></form>
+ <div class="pan"><h3>اتبعت قبل كده</h3>${S.anns.map(a=>`<div class="row sb" style="border-bottom:1px solid var(--line);padding-bottom:10px"><span style="display:flex;flex-direction:column"><b style="font-size:14px;font-weight:600">${esc(a.t)}</b><small style="color:var(--mut)">${a.d}</small></span><span class="pill p-n">${a.mine?'لسه اتبعت':(a.id==='a1'?'قرأه 87%':'قرأه 94%')}</span></div>`).join('')}</div></div>`},
+apps(){return head('التقديم الجديد','العام الدراسي 2027/2028',`<button class="ghost" data-a="copyLink">انسخ رابط التقديم</button>`)+
+ `<div class="kpis">${kpi('طلبات جديدة','46','الأسبوع ده')}${kpi('مقابلات النهارده','6','من 10 ص لـ 1 م')}${kpi('اتقبل','112','من 180 مكان','color:var(--ok)')}</div>
+ <div class="pan"><table class="stack"><thead><tr><th>الطفل</th><th>المرحلة</th><th>السن</th><th>الحالة</th></tr></thead><tbody>${APPS.map(([id,n,c,a])=>{const v=S.apps[id];return `<tr><td><b style="font-weight:600">${n}</b></td><td>${c}</td><td>${a}</td><td>${v?`<span class="pill ${v==='ok'?'p-ok':'p-b'}">${v==='ok'?'اتقبل · اتبعت للأهل':'اترفض'}</span>`:`<div class="row" style="gap:6px"><button class="ghost" data-a="app" data-v="${id}:ok">قبول</button><button class="ghost" data-a="app" data-v="${id}:no">رفض</button></div>`}</td></tr>`}).join('')}</tbody></table></div>`}
+};
+function head(t,s,x=''){return `<div class="ah"><div><h2>${t}</h2><small>${s}</small></div>${x}</div>`}
+function stRows(){const q=S.q.trim();const L=ST.filter(s=>(S.cls==='all'||s.c===S.cls)&&(!q||s.n.includes(q)||s.p.includes(q)));
+ return L.length?L.map(s=>{const f=FP[feeOf(s)];return `<tr class="click" data-a="openS" data-v="${s.id}" tabindex="0"><td><b style="font-weight:600">${s.n}</b></td><td>${s.c}</td><td>${s.p}</td><td>${s.att}%</td><td><span class="pill ${f[0]}">${f[1]}</span></td></tr>`}).join(''):'<tr><td colspan="5" style="color:var(--mut)">مفيش نتايج</td></tr>'}
+function ra(){const fb=S.feed.length;$('admin').innerHTML=`<div class="win"><nav class="side" aria-label="أقسام لوحة الإدارة"><div class="sch">مدرسة النور للغات</div>${MENU.map(([id,i,l])=>`<button data-a="atab" data-v="${id}" ${S.a===id?'aria-current="page"':''}>${ic(i,20)}${l}${id==='overview'&&fb?`<span class="badge">${fb}</span>`:''}</button>`).join('')}</nav><div class="amain">${A[S.a]()}</div></div>`}
+function drawerS(id){const s=ST.find(x=>x.id===id);if(!s)return;const f=FP[feeOf(s)];const d=document.createElement('div');d.className='drawer';d.dataset.a='closeD';
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="ملف الطالب"><div class="row sb"><h2 style="font-size:22px">${s.n}</h2><button class="ib" style="background:var(--bg)" data-a="closeD" aria-label="قفل">${ic('x',20)}</button></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill p-n">${s.c}</span><span class="pill ${f[0]}">${f[1]}</span></div>
+ ${[['ولي الأمر',s.p],['نسبة الحضور',s.att+'%'],['الباص',s.c.startsWith('KG')?'باص 4 · خط سموحة':'باص 1 · خط ستانلي'],['رصيد الكانتين',s.id==='s0'?fmt(S.wallet.y)+' ج.م':s.id==='s1'?fmt(S.wallet.l)+' ج.م':'180 ج.م'],['آخر درجات','91% متوسط أكتوبر']].map(([a,b])=>`<div class="row sb" style="border-bottom:1px solid var(--line);padding-bottom:10px"><span style="color:var(--mut)">${a}</span><b style="font-weight:600">${b}</b></div>`).join('')}
+ <button class="prim" data-a="msgParent" data-v="${s.p}" style="min-height:48px">ابعت رسالة لولي الأمر</button><button class="ghost" data-a="closeD">قفل</button></div>`;document.body.appendChild(d);d.querySelector('[data-a=closeD].ib').focus()}
+
+/* ---------- main render & events ---------- */
+function render(){const ad=S.role==='admin';$('parent').hidden=ad;$('admin').hidden=!ad;$('r-parent').setAttribute('aria-pressed',!ad);$('r-admin').setAttribute('aria-pressed',ad);ad?ra():rp()}
+function snap(){try{window.claude?.hot?.snapshot(()=>S)}catch(e){}}
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,20));
+
+function act(a,v,el){
+ switch(a){
+ case 'role':S.role=v;render();scrollTo({top:0,behavior:'smooth'});break;
+ case 'child':S.child=v;rp();break;
+ case 'back':{sheet('');S.p=S.stack.pop()||'home';rp();break}
+ case 'close':if(el.classList.contains('sheet')||el.tagName==='BUTTON')sheet('');break;
+ case 'excuse':sheet(`<h2 style="font-size:20px;margin-bottom:12px">بلّغ عن غياب</h2><form id="exf" style="display:flex;flex-direction:column;gap:12px"><label class="fld" for="exd">اليوم<select id="exd"><option>بكره · الأحد</option><option>الاثنين</option><option>الثلاثاء</option></select></label><label class="fld" for="exr">السبب<textarea id="exr" rows="3" placeholder="مثلاً: عنده كشف عند الدكتور"></textarea></label><button class="big">ابعت للمدرسة</button></form>`);break;
+ case 'hwTab':S.hwTab=v;rp();break;
+ case 'openHw':S.hw=v;go('hwd');break;
+ case 'hwDone':S.done[v]=!S.done[v];if(S.done[v]){toast('اتبعت للميس إن الواجب اتعمل');log(`ولي أمر ${kid().name} علّم واجب «${hwList().find(h=>h.id===v).t}» إنه اتعمل`)}rp();break;
+ case 'ttDay':el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));break;
+ case 'paysheet':paySheet();break;
+ case 'later':toast('القسط ده لسه مجاش معاده');break;
+ case 'receipt':receipt();break;
+ case 'method':S.pay=v;paySheet();break;
+ case 'doPay':{const k=kid(),c=S.child;sheet(`<div style="text-align:center;padding:20px 0"><div class="spin"></div><b>بنأكد الدفع...</b></div>`);setTimeout(()=>{S.paid[c]=true;S.ref[c]='QS-'+(48200+Math.floor(Math.random()*700));log(`ولي أمر ${k.name} دفع ${fmt(k.due)} ج.م بـ ${METH.find(x=>x[0]===S.pay)[1]}`,'var(--ok)');rp();receipt();snap()},1300);break}
+ case 'topup':S.wallet[S.child]+=+v;log(`ولي أمر ${kid().name} شحن الكانتين ${v} ج.م`,'var(--ok)');toast(`اتشحن ${v} ج.م في محفظة ${kid().name}`);rp();break;
+ case 'block':S.block[v]=el.checked;toast(el.checked?'الكانتين مش هيبيعله الصنف ده':'اتسمح بالصنف ده');break;
+ case 'busN':toast(el.checked?'هيوصلك إشعار لما الباص يبقى على بعد 5 دقايق':'الإشعار اتقفل');break;
+ case 'call':sheet(`<h2 style="font-size:20px">اتصال بمس هبة</h2><p style="color:var(--mut)">في التطبيق الحقيقي المكالمة بتتفتح على طول من موبايلك، والرقم بيبقى متسجل جوه التطبيق.</p><button class="prim" style="width:100%;min-height:50px" data-a="close">تمام</button>`);break;
+ case 'openT':S.thread=v;go('chat');break;
+ case 'openA':{S.ann=v;const an=S.anns.find(x=>x.id===v);if(an)an.seen=true;go('annd');break}
+ case 'trip':S.trip=v||null;if(v){log(`ولي أمر يوسف ${v==='yes'?'وافق على رحلة KG2 ودفع 250 ج.م':'اعتذر عن رحلة KG2'}`,v==='yes'?'var(--ok)':'var(--bad)');toast(v==='yes'?'تمام، يوسف متسجل في الرحلة':'المدرسة وصلها اعتذارك')}rp();break;
+ case 'atab':S.a=v;ra();break;
+ case 'openS':drawerS(v);break;
+ case 'closeD':if(el.classList.contains('drawer')||el.tagName==='BUTTON')document.querySelector('.drawer')?.remove();break;
+ case 'msgParent':document.querySelector('.drawer')?.remove();toast(`اتبعتت رسالة لـ ${v}`);break;
+ case 'attCls':S.attCls=v;ra();break;
+ case 'mark':{const[i,k]=v.split(':');S.att[i]=k;ra();break}
+ case 'saveAtt':{const n=ST.filter(s=>s.c===S.attCls&&S.att[s.id]&&S.att[s.id]!=='p').length;toast(n?`اتحفظ، واتبعت إشعار لـ ${n} ولي أمر`:'اتحفظ، كل الفصل حاضر');log(`اتسجل حضور فصل ${S.attCls}`);break}
+ case 'remind':S.remind[v]=1;toast(`اتبعت تذكير لولي أمر ${LATE[v][0]}`);ra();break;
+ case 'remindAll':LATE.forEach((x,i)=>S.remind[i]=1);toast('اتبعت تذكير لـ 38 ولي أمر');ra();break;
+ case 'app':{const[i,k]=v.split(':');S.apps[i]=k;toast(k==='ok'?'اتقبل، واتبعت رسالة للأهل بخطوات الدفع':'اتسجل الرفض');ra();break}
+ case 'copyLink':navigator.clipboard?.writeText('https://quack-agency.vercel.app').then(()=>toast('الرابط اتنسخ'),()=>toast('مقدرناش ننسخ الرابط'));break;
+ }
+ snap();
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(S.role!=='parent'){S.role='parent';render()}go(g.dataset.go);if(g.classList.contains('tryb')&&innerWidth<900)$('phone').scrollIntoView({behavior:'smooth'});return}
+ const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+ if((a==='close'||a==='closeD')&&e.target!==t&&t.tagName!=='BUTTON')return;
+ if(t.tagName==='INPUT'&&t.type==='range')return;
+ if(t.tagName==='LABEL')return;
+ act(a,t.dataset.v,t)});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='hwfile'&&t.files[0]){const id=t.dataset.hw;S.uploaded[id]=t.files[0].name;S.done[id]=true;log(`ولي أمر ${kid().name} رفع حل واجب «${hwList().find(h=>h.id===id).t}»`);toast('الصورة اترفعت للميس');rp();snap()}
+ if(t.id==='scls'){S.cls=t.value;$('stb').innerHTML=stRows()}
+ if(t.dataset.a==='limit'){toast(`أقصى صرف بقى ${t.value} ج.م في اليوم`)}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='sq'){S.q=t.value;$('stb').innerHTML=stRows()}
+ if(t.id==='lim'){S.limit[S.child]=+t.value;$('limv').textContent=t.value+' ج.م'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){sheet('');document.querySelector('.drawer')?.remove()}
+ if(e.key==='Enter'&&e.target.matches('tr[data-a]'))drawerS(e.target.dataset.v)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='cf'){const i=$('cin'),x=i.value.trim();if(!x)return;const t=S.threads.find(z=>z.id===S.thread);const now=nowT();t.m.push([1,x,now]);log(`رسالة من ولي أمر ${kid().name} لـ ${t.who}`);rp();const ty=$('typing');if(ty)ty.innerHTML=`<div class="bub them" style="color:var(--mut)">${t.who} بيكتب...</div>`;$('cin').focus();
+  setTimeout(()=>{t.m.push([0,t.id==='t3'?'تمام يا فندم، هبلغ عم عادل.':t.id==='t2'?'تم، هنرد على حضرتك خلال اليوم.':'أكيد، شكراً لحضرتك. هتابع معاه بكره في الفصل.',now]);if(S.p==='chat'&&S.thread===t.id)rp();snap()},1600);snap()}
+ if(f.id==='exf'){sheet('');log(`ولي أمر ${kid().name} بلّغ عن غياب ${$('exd')?.value||''}`.trim());toast('الغياب اتبلّغ للمدرسة');snap()}
+ if(f.id==='af'){const t=$('at').value.trim(),b=$('ab').value.trim(),w=$('aw').value;if(!t||!b)return;S.anns.unshift({id:'m'+Date.now(),t,b,d:'دلوقتي',need:false,mine:true,seen:false});S.sent++;log(`اتبعت إعلان «${t}» لـ ${w}`);toast('الإعلان اتبعت، بدّل لـ «ولي الأمر» تشوفه');ra();snap()}});
+
+function start(d){if(d&&d.p)S=Object.assign(fresh(),d);render()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
